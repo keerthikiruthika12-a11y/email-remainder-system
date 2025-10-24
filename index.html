@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Reminder System</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f3f4f7;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    padding: 40px;
+  }
+
+  .container {
+    background: white;
+    padding: 25px 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    width: 400px;
+  }
+
+  h2 {
+    text-align: center;
+    color: #2c3e50;
+  }
+
+  label {
+    font-weight: bold;
+    display: block;
+    margin-top: 15px;
+  }
+
+  input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+  }
+
+  button {
+    margin-top: 20px;
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  button:hover {
+    background: #2980b9;
+  }
+
+  .reminders {
+    margin-top: 30px;
+  }
+
+  .reminder {
+    background: #eef;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-left: 4px solid #3498db;
+    border-radius: 5px;
+  }
+
+  .reminder p {
+    margin: 5px 0;
+  }
+
+  .delete-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>Email Reminder System</h2>
+    <form id="reminderForm">
+      <label>Email:</label>
+      <input type="email" id="email" required>
+
+      <label>Subject:</label>
+      <input type="text" id="subject" required>
+
+      <label>Message:</label>
+      <textarea id="message" rows="3" required></textarea>
+
+      <label>Reminder Time:</label>
+      <input type="datetime-local" id="time" required>
+
+      <button type="submit">Set Reminder</button>
+    </form>
+
+    <div class="reminders" id="reminders"></div>
+  </div>
+
+<script>
+  const form = document.getElementById('reminderForm');
+  const remindersDiv = document.getElementById('reminders');
+
+  // Load reminders from local storage
+  let reminders = JSON.parse(localStorage.getItem('reminders')) || [];
+
+  function displayReminders() {
+    remindersDiv.innerHTML = '';
+    reminders.forEach((reminder, index) => {
+      const div = document.createElement('div');
+      div.className = 'reminder';
+      div.innerHTML = `
+        <p><strong>To:</strong> ${reminder.email}</p>
+        <p><strong>Subject:</strong> ${reminder.subject}</p>
+        <p><strong>Time:</strong> ${new Date(reminder.time).toLocaleString()}</p>
+        <button class="delete-btn" onclick="deleteReminder(${index})">Delete</button>
+      `;
+      remindersDiv.appendChild(div);
+    });
+  }
+
+  function deleteReminder(index) {
+    reminders.splice(index, 1);
+    localStorage.setItem('reminders', JSON.stringify(reminders));
+    displayReminders();
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+
+    const email = document.getElementById('email').value;
+    const subject = document.getElementById('subject').value;
+    const message = document.getElementById('message').value;
+    const time = document.getElementById('time').value;
+
+    const reminder = { email, subject, message, time };
+    reminders.push(reminder);
+    localStorage.setItem('reminders', JSON.stringify(reminders));
+    displayReminders();
+    form.reset();
+  });
+
+  // Check reminders every 30 seconds
+  setInterval(() => {
+    const now = new Date().getTime();
+    reminders.forEach(reminder => {
+      const reminderTime = new Date(reminder.time).getTime();
+      if (!reminder.notified && reminderTime <= now) {
+        alert(`Reminder for ${reminder.email}\nSubject: ${reminder.subject}\nMessage: ${reminder.message}`);
+        reminder.notified = true;
+        localStorage.setItem('reminders', JSON.stringify(reminders));
+      }
+    });
+  }, 30000);
+
+  displayReminders();
+</script>
+</body>
+</html>
